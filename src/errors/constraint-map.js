@@ -11,6 +11,11 @@
 //
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
 module.exports = {
+  uq_one_answer_per_question: {
+    status: 409,
+    code: 'ALREADY_ANSWERED',
+    message: 'You already answered this question.',
+  },
   users_school_id_key: {
     status: 409,
     code: 'SCHOOL_ID_TAKEN',
