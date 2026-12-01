@@ -135,7 +135,7 @@ In the order of the migrations:
 |---|---|---|---|---|
 | POST | /api/v1/sessions | host (owner of the set) | 201 | 400, 401, 403, 404 |
 | GET | /api/v1/sessions/{code} | anyone | 200 | 400, 404 |
-| PATCH | /api/v1/sessions/{code} | host (owner of the set) | 200 | 400, 401, 403, 404, 409 |
+| PATCH | /api/v1/sessions/{code} | host (owner of the set) or admin | 200 | 400, 401, 403, 404, 409 |
 
 Status flow: waiting -> playing -> ended. An ended game cannot change
 (409 `SESSION_ENDED`). Any other step not in the flow is refused with
@@ -157,6 +157,28 @@ waiting only (409 `SESSION_NOT_JOINABLE` or `SESSION_ENDED`), room left
 
 The full-game rule is in the code, but no Postman request covers it: the limit of 50
 would need 50 accounts, and the seed data has 7.
+
+## Gameplay
+
+| Method | URL | Who may call | Success |
+|---|---|---|---|
+| GET | /api/v1/sessions/{code}/question | Seated player, owning host, or admin | 200 with the current question, choices, and timer |
+| POST | /api/v1/sessions/{code}/answers | Seated player | 201 with the answer ID, question ID, points awarded, and new total score |
+| GET | /api/v1/sessions/{code}/leaderboard | Anyone | 200 with `code` and `leaderboard` |
+
+Create the session after adding questions to the set. Start with `PATCH {"status":"playing"}`. The server sets `current_position` to 1 and records `question_started_at`. Advance by sending `PATCH {"current_position":2}`, then the next consecutive position. Each advancement resets the clock. A skip returns `409 NOT_NEXT_QUESTION`; advancing from the last position returns `409 NO_MORE_QUESTIONS`. End with `PATCH {"status":"ended"}`. A session with no questions cannot start.
+
+The current question contains `question_id`, `position`, the text and type, `question_started_at`, `time_limit_sec`, and choices. Each choice has `choice_id` and `choice_text`. The ID is the zero-based choice index within that question.
+
+Send only `question_id` and `choice_id` to the answer endpoint. The API checks that the session is playing, that the caller has a seat, that the question is current, and that the choice belongs to it. A duplicate answer returns `409 ALREADY_ANSWERED`. The answer and score update are committed together.
+
+### Scoring
+
+A correct answer earns `round(1000 × (1 − elapsedMs / (2 × timeLimitMs)))` if it arrives within the time limit, including the deadline. Wrong or late answers earn zero points. For a 20-second question, a correct answer after 10 seconds earns 750 points. The server measures elapsed time from the start of the current question to receipt of the answer.
+
+The leaderboard includes all seated players in descending score order. Ties share a rank and the subsequent rank skips the tied places, for example 1, 2, 2, 4. `limit` defaults to 10 and accepts 1 to 50. For Hub results, completion means the player answered every question, even if a recorded answer earned zero.
+
+When migrating an existing playing session with questions, the game starts its shared clock at question 1. Finished game history retains its existing scores and answers.
 
 ## Question sets
 
@@ -198,4 +220,4 @@ Upload one PNG or JPEG of up to 1 MiB as the multipart file field `cover`. The s
 2. Start the API with `npm run dev`.
 3. Import `postman/grand-heist.postman_collection.json`. Set `baseUrl` to your API base, including `/api/v1`, and set `hubKey` locally if it differs from the development default.
 4. Run the whole collection. Its first folder logs in and saves the tokens. Newman resolves the three upload fixtures from `postman/fixtures/` relative to the repository root. In Postman Desktop, reselect them in the multipart request if the saved paths do not resolve.
-5. For Week 13 on Windows, use an expendable local development database and run `set "CHECK_WEEK=13"` followed by `npm run check`. The question bank milestone expects A–I to pass. J checks the complete game added in the gameplay milestone.
+5. For Week 13 on Windows, use an expendable local development database and run `set "CHECK_WEEK=13"` followed by `npm run check`. Checks A–J should pass. The Play a whole game folder runs a two-player session through completion and verifies it in the Hub results.
