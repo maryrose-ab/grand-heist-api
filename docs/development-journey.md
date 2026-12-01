@@ -9,7 +9,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Dates worked: December 1–2, 2026 · Time spent: [enter your actual hours]
 - Goal: Replace the Week 11 demo header with account registration, login, and role-based access.
 - What I built: Added registration, login, and profile lookup, plus admin-only account listing and role changes. Updated protected routes to use Bearer tokens and expanded the Postman collection to cover the account flows.
-- Evidence: Kit setup `d9be952` · Database changes `5a1fbb1` · JWT and account routes `[auth commit hash]` · Postman coverage `[Postman commit hash]` · PR: [add link after opening]
+- Evidence: Kit setup `d9be952` · Database changes `5a1fbb1` · JWT and account routes `7ff42d4` · [Postman commit in the PR commit list](https://github.com/maryrose-ab/grand-heist-api/pull/5/commits) · [Week 12 authentication PR #5](https://github.com/maryrose-ab/grand-heist-api/pull/5)
 - Problem I hit: The kit's user model assumed a `created_at` column and omitted `username`. Grand Heist already required `username`, had a `password_hash` column, and had no `created_at` column.
 - How I solved it: Compared the kit model with the Grand Heist migrations. Kept the required fields, added automatic username generation for new accounts, and used a separate migration and seeder to support authentication.
 - Decision I made and why: Kept role values lowercase in PostgreSQL so the original seeders still work. The API returns `PLAYER`, `HOST`, and `ADMIN`, so the model handles the conversion between the database and the API.
