@@ -214,6 +214,14 @@ Upload one PNG or JPEG of up to 1 MiB as the multipart file field `cover`. The s
 | Authorization | authenticated users | Bearer token from `POST /api/v1/auth/login` |
 | X-Hub-Key | the Library Hub | Allows reading `/results` |
 
+## Production startup
+
+Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in the environment. `DATABASE_URL` replaces the individual database settings. Set `DB_SSL=true` when the server requires TLS and presents a trusted certificate. Supply the port through `PORT` when the host assigns one.
+
+Run `npm run start:render`. It applies pending migrations, creates the first admin if needed, and starts the API. It does not run demo seeders. The admin ID uses the `YYYY-NNNN` format, and a new admin password must be at least 12 characters and at most 72 UTF-8 bytes. The checked-in `render.yaml` defines the service and database; set credentials through the host environment.
+
+Verify startup with `GET /api/v1/health`, then sign in through `POST /api/v1/auth/login` using the admin account. In local development, the individual `DB_*` fields continue to work.
+
 ## Testing
 
 1. Rebuild your local development database with `npm run db:reset`. This deletes its current data.

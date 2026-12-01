@@ -32,17 +32,25 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 ## M3 · Gameplay
 
 - Dates worked: December 2, 2026 · Time spent: [enter actual hours]
-- Goal: Let two players play a complete timed game and verify that it appears in the Hub results.
-- What I built: Added session question tracking, one-at-a-time advancement, a current-question endpoint, server-side answer scoring, and a leaderboard with shared ranks for ties. Extended the Postman collection to play a complete two-player game.
-- Evidence: Session migration and models `07b6483` · Gameplay API `e5e26b5` · Postman coverage `92d0080` · Gameplay documentation `4e0aaa3` · PR: [add link after opening]
-- Problem and fix: A player could submit the same answer twice at nearly the same time. The database’s unique constraint rejects the duplicate, and the API saves the answer and updates the score in one transaction. An isolated test confirmed that one request succeeded and the other returned `409 ALREADY_ANSWERED`.
-- Design decision: Used the existing zero-based choice index as `choice_id`, scoped to its question. The server calculates points using the question’s recorded start time, and wrong or late answers earn zero.
-- Changes to my design set: Added `current_position` and `question_started_at` to sessions. Added endpoints for the current question, answer submission, and the leaderboard. Expanded the session PATCH endpoint to advance questions.
+- Goal: Let two players complete a timed game and verify that it appears in the Hub results.
+- What I built: Added session question tracking, one-at-a-time advancement, a current-question endpoint that hides the correct answer, server-side scoring, and a leaderboard with shared ranks for ties. Extended Postman to play a complete two-player game.
+- Evidence: Session migration and models `07b6483` · Gameplay API `e5e26b5` · Postman coverage `92d0080` · Gameplay documentation `4e0aaa3` · [Merged gameplay PR #8](https://github.com/maryrose-ab/grand-heist-api/pull/8)
+- Problem and fix: Two answer requests can arrive almost simultaneously. The database’s unique constraint rejects the duplicate, and the API records the answer and updates the score in one transaction. A concurrent submission test returned one successful response and one `409 ALREADY_ANSWERED`.
+- Design decision: Used the existing zero-based choice index as `choice_id` within each question. The server measures elapsed time and awards zero points for wrong or late answers.
+- Changes to my design set: Added `current_position` and `question_started_at` to sessions. Added current-question, answer, and leaderboard routes. Extended the session PATCH route to advance questions.
 - Verification: The local Week 13 checker passed all 39 checks across A–J. Newman passed 119 requests and 241 assertions with zero failures. Check J found game `673708` with two completed players.
-- What I would explain to a classmate: Saving an answer and updating the score together means both changes succeed or both roll back. A duplicate answer cannot award points twice.
+- What I would explain to a classmate: An answer and its score update succeed or roll back together, so a duplicate submission cannot award points twice.
 - AI assistance: I used ChatGPT to draft and verify the gameplay implementation and Postman cases. I applied the files, ran the checker locally, and committed the changes on `feature/gameplay`.
 
 ## M4 · Automated tests and server preparation
+### Server preparation
+
+- Added Helmet and configured CORS to allow only origins listed in `CORS_ORIGINS`.
+- Added `DATABASE_URL` support for the API and Sequelize CLI. Prepared `start:render` to apply migrations, create the first admin, and start the server. Added the Render Blueprint for Week 15.
+- The development database initially rejected an outdated password after the PostgreSQL password reset. Updating the private `.env` and clearing the terminal override restored the connection.
+- Production rehearsal: Created a separate local database, ran the migrations, and verified that `/health` returned `200` with `database: up`. Admin login returned `200` with role `ADMIN`.
+- Week 14 verification: 41 checks passed. A–J and both CORS checks under L passed. Newman ran 119 requests and 241 assertions with zero failures. K is pending for the automated-tests branch.
+- AI assistance: I used ChatGPT to prepare the server changes and troubleshoot the local rehearsal. I applied the changes and verified startup, admin login, and the checker locally.
 
 ## M5 · API documentation and deployment
 
