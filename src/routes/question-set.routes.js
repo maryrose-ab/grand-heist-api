@@ -7,7 +7,7 @@ const controller = require('../controllers/question-set.controller');
 const router = Router();
 
 // Every question-set endpoint is for hosts.
-router.use(requireUser('host'));
+router.use(requireUser('HOST'));
 
 router.get('/', controller.list);
 router.post('/', rules.createRules, validate, controller.create);

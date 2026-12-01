@@ -19,7 +19,7 @@ async function findOrFail(code) {
 }
 
 function isOwner(hostId, user) {
-  return hostId === user.user_id || user.role === 'admin';
+  return hostId === user.user_id || user.role === 'ADMIN';
 }
 
 // 6 digits, never starting with 0 (matches the DB check constraint)

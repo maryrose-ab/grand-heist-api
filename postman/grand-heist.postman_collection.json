@@ -1,13 +1,1149 @@
 {
   "info": {
     "_postman_id": "16519c6d-b21e-4a38-baa6-7ba095003602",
-    "name": "My Collection",
-    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "59235347",
-    "_collection_link": "https://go.postman.co/collection/59235347-16519c6d-b21e-4a38-baa6-7ba095003602?source=collection_link"
+    "name": "Grand Heist API - Week 12",
+    "description": "Reset the local development database before running. Run the login folder first to store Bearer tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "Log in (run this folder first)",
+      "item": [
+        {
+          "name": "Log in hostToken",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-0001\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Correct account role\", function () {",
+                  "  pm.expect(result.user.role).to.eql(\"HOST\");",
+                  "});",
+                  "pm.test(\"Bearer JWT and lifetime returned\", function () {",
+                  "  pm.expect(result.token.split(\".\")).to.have.lengthOf(3); pm.expect(result.token_type).to.eql(\"Bearer\"); pm.expect(result.expires_in).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(result.user).to.not.have.property(\"password\"); pm.expect(result.user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.collectionVariables.unset(\"hostToken\");",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"hostToken\", result.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in playerToken",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-0002\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Correct account role\", function () {",
+                  "  pm.expect(result.user.role).to.eql(\"PLAYER\");",
+                  "});",
+                  "pm.test(\"Bearer JWT and lifetime returned\", function () {",
+                  "  pm.expect(result.token.split(\".\")).to.have.lengthOf(3); pm.expect(result.token_type).to.eql(\"Bearer\"); pm.expect(result.expires_in).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(result.user).to.not.have.property(\"password\"); pm.expect(result.user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.collectionVariables.unset(\"playerToken\");",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"playerToken\", result.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in secondPlayerToken",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-0003\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Correct account role\", function () {",
+                  "  pm.expect(result.user.role).to.eql(\"PLAYER\");",
+                  "});",
+                  "pm.test(\"Bearer JWT and lifetime returned\", function () {",
+                  "  pm.expect(result.token.split(\".\")).to.have.lengthOf(3); pm.expect(result.token_type).to.eql(\"Bearer\"); pm.expect(result.expires_in).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(result.user).to.not.have.property(\"password\"); pm.expect(result.user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.collectionVariables.unset(\"secondPlayerToken\");",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"secondPlayerToken\", result.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in idlePlayerToken",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-0006\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Correct account role\", function () {",
+                  "  pm.expect(result.user.role).to.eql(\"PLAYER\");",
+                  "});",
+                  "pm.test(\"Bearer JWT and lifetime returned\", function () {",
+                  "  pm.expect(result.token.split(\".\")).to.have.lengthOf(3); pm.expect(result.token_type).to.eql(\"Bearer\"); pm.expect(result.expires_in).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(result.user).to.not.have.property(\"password\"); pm.expect(result.user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.collectionVariables.unset(\"idlePlayerToken\");",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"idlePlayerToken\", result.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in otherHostToken",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-0007\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Correct account role\", function () {",
+                  "  pm.expect(result.user.role).to.eql(\"HOST\");",
+                  "});",
+                  "pm.test(\"Bearer JWT and lifetime returned\", function () {",
+                  "  pm.expect(result.token.split(\".\")).to.have.lengthOf(3); pm.expect(result.token_type).to.eql(\"Bearer\"); pm.expect(result.expires_in).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(result.user).to.not.have.property(\"password\"); pm.expect(result.user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.collectionVariables.unset(\"otherHostToken\");",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"otherHostToken\", result.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in adminToken",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-0008\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Correct account role\", function () {",
+                  "  pm.expect(result.user.role).to.eql(\"ADMIN\");",
+                  "});",
+                  "pm.test(\"Bearer JWT and lifetime returned\", function () {",
+                  "  pm.expect(result.token.split(\".\")).to.have.lengthOf(3); pm.expect(result.token_type).to.eql(\"Bearer\"); pm.expect(result.expires_in).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(result.user).to.not.have.property(\"password\"); pm.expect(result.user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.collectionVariables.unset(\"adminToken\");",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"adminToken\", result.token);",
+                  "pm.collectionVariables.set(\"adminId\", result.user.user_id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Register while requesting ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-1201\",\n  \"full_name\": \"Grand Heist Signup Test\",\n  \"email\": \"week12-signup@demo.test\",\n  \"password\": \"{{demoPassword}}\",\n  \"role\": \"ADMIN\",\n  \"username\": \"ignored-username\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Assigned the PLAYER role and generated a username\", function () {",
+                  "  pm.expect(pm.response.json().user.role).to.eql(\"PLAYER\"); pm.expect(pm.response.json().user.username).to.match(/^heist-[a-f0-9]{24}$/);",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(pm.response.json().user).to.not.have.property(\"password\"); pm.expect(pm.response.json().user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.collectionVariables.set(\"registeredId\", pm.response.json().user.user_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register with a duplicate school ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-1201\",\n  \"full_name\": \"Grand Heist Signup Test\",\n  \"email\": \"week12-duplicate-id@demo.test\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Error code is SCHOOL_ID_TAKEN\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"SCHOOL_ID_TAKEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register with a duplicate email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-1202\",\n  \"full_name\": \"Grand Heist Signup Test\",\n  \"email\": \"week12-signup@demo.test\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Error code is EMAIL_TAKEN\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"EMAIL_TAKEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register with a weak password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-1203\",\n  \"full_name\": \"Grand Heist Signup Test\",\n  \"email\": \"week12-weak@demo.test\",\n  \"password\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Error code is VALIDATION_FAILED\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_FAILED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login with a wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-1201\",\n  \"password\": \"Wrong-Demo-Password-2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Error code is INVALID_CREDENTIALS\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\");",
+                  "});",
+                  "pm.collectionVariables.set(\"wrongLoginError\", JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login with an unknown school ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-1299\",\n  \"password\": \"Wrong-Demo-Password-2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Error code is INVALID_CREDENTIALS\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\");",
+                  "});",
+                  "pm.test(\"Same response as a wrong password\", function () {",
+                  "  pm.expect(pm.response.json()).to.eql(JSON.parse(pm.collectionVariables.get(\"wrongLoginError\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as the newly registered player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2099-1201\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(pm.response.json().user).to.not.have.property(\"password\"); pm.expect(pm.response.json().user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "const token = pm.response.json().token;",
+                  "pm.test(\"JWT issued\", function () {",
+                  "  pm.expect(token.split(\".\")).to.have.lengthOf(3);",
+                  "});",
+                  "pm.collectionVariables.set(\"registeredToken\", token);",
+                  "const parts = token.split(\".\");",
+                  "parts[2] = (parts[2][0] === \"a\" ? \"b\" : \"a\") + parts[2].slice(1);",
+                  "pm.collectionVariables.set(\"changedToken\", parts.join(\".\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the logged-in profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Account has no password or hash\", function () {",
+                  "  pm.expect(pm.response.json().user).to.not.have.property(\"password\"); pm.expect(pm.response.json().user).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.test(\"Profile belongs to the caller\", function () {",
+                  "  pm.expect(pm.response.json().user.school_id).to.eql(\"2099-1201\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a profile request without a token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Error code is AUTH_REQUIRED\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"AUTH_REQUIRED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a changed token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{changedToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Error code is INVALID_TOKEN\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"INVALID_TOKEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject the old demo header",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "2099-0001",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Error code is AUTH_REQUIRED\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"AUTH_REQUIRED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot list accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Error code is FORBIDDEN\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Role guard runs before validation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"INVALID\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/invalid/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "invalid",
+                "role"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Error code is FORBIDDEN\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin lists accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"List contains the new account and excludes hashes\", function () {",
+                  "  const users = pm.response.json().users; pm.expect(users.some((user) => user.school_id === \"2099-1201\")).to.eql(true); pm.expect(users.every((user) => !(\"password_hash\" in user) && !(\"password\" in user))).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin promotes player to HOST",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"HOST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{registeredId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{registeredId}}",
+                "role"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Account has the updated role\", function () {",
+                  "  pm.expect(pm.response.json().user.role).to.eql(\"HOST\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Existing token uses the updated database role",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin cannot change their own role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"PLAYER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{adminId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{adminId}}",
+                "role"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Error code is SELF_ROLE_CHANGE\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"SELF_ROLE_CHANGE\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "session",
       "item": [
@@ -29,27 +1165,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -62,15 +1184,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions"
               ]
             }
@@ -95,40 +1213,16 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
+                "value": "{{hubKey}}",
                 "disabled": true
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -154,32 +1248,18 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{ \"nickname\": \"Rina\" }",
+              "raw": "{ \"nickname\": \"Jun\" }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -187,15 +1267,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -222,32 +1298,18 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{ \"nickname\": \"Rina\" }",
+              "raw": "{ \"nickname\": \"Jun\" }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -255,15 +1317,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -290,40 +1348,16 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
+                "value": "{{hubKey}}",
                 "disabled": true
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -350,27 +1384,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -383,15 +1403,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -417,27 +1433,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -450,15 +1452,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -484,27 +1482,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -517,15 +1501,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -551,27 +1531,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -584,15 +1550,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -622,8 +1584,9 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "2099-0006"
+                "key": "Authorization",
+                "value": "Bearer {{idlePlayerToken}}",
+                "type": "text"
               },
               {
                 "key": "Content-Type",
@@ -640,15 +1603,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -680,27 +1639,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -713,15 +1658,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 ""
               ]
@@ -730,7 +1671,7 @@
           "response": []
         },
         {
-          "name": "Create - no header",
+          "name": "Create - no token",
           "event": [
             {
               "listen": "test",
@@ -752,27 +1693,7 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
+                "value": "{{hubKey}}",
                 "disabled": true
               }
             ],
@@ -786,15 +1707,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 ""
               ]
@@ -825,27 +1742,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{secondPlayerToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -858,15 +1761,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 ""
               ]
@@ -896,15 +1795,11 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/12ab",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/12ab",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "12ab"
               ]
@@ -934,8 +1829,9 @@
             "method": "PATCH",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "2099-0002"
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
               },
               {
                 "key": "Content-Type",
@@ -952,15 +1848,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -990,8 +1882,9 @@
             "method": "PATCH",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               },
               {
                 "key": "Content-Type",
@@ -1008,15 +1901,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -1025,7 +1914,7 @@
           "response": []
         },
         {
-          "name": "Join - no header",
+          "name": "Join - no token",
           "event": [
             {
               "listen": "test",
@@ -1060,15 +1949,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -1100,40 +1985,16 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
+                "value": "{{hubKey}}",
                 "disabled": true
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/999999",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/999999",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "999999"
               ]
@@ -1164,32 +2025,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0004",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{secondPlayerToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -1202,15 +2044,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -1237,27 +2075,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -1270,15 +2094,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions"
               ]
             }
@@ -1286,7 +2106,7 @@
           "response": []
         },
         {
-          "name": "Setup - Rina joins second game",
+          "name": "Setup - Jun joins second game",
           "event": [
             {
               "listen": "test",
@@ -1303,32 +2123,18 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{ \"nickname\": \"Rina\" }",
+              "raw": "{ \"nickname\": \"Jun\" }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1336,15 +2142,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code2}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code2}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code2}}",
                 "players"
@@ -1371,32 +2173,18 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{secondPlayerToken}}",
+                "type": "text"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{ \"nickname\": \"Rina\" }",
+              "raw": "{ \"nickname\": \"Jun\" }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1404,15 +2192,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code2}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code2}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code2}}",
                 "players"
@@ -1439,27 +2223,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -1472,15 +2242,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code2}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code2}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code2}}"
               ]
@@ -1510,8 +2276,9 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "2099-0006"
+                "key": "Authorization",
+                "value": "Bearer {{idlePlayerToken}}",
+                "type": "text"
               },
               {
                 "key": "Content-Type",
@@ -1528,15 +2295,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code2}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code2}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code2}}",
                 "players"
@@ -1563,27 +2326,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -1596,15 +2345,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions"
               ]
             }
@@ -1629,32 +2374,18 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{ \"nickname\": \"Rina\" }",
+              "raw": "{ \"nickname\": \"Jun\" }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1662,15 +2393,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code3}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code3}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code3}}",
                 "players"
@@ -1697,27 +2424,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -1730,15 +2443,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code2}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code2}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code2}}"
               ]
@@ -1764,27 +2473,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -1797,15 +2492,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code3}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code3}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code3}}"
               ]
@@ -1839,19 +2530,15 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key"
+                "value": "{{hubKey}}"
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/results",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/results",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "results"
               ]
             }
@@ -1881,27 +2568,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -1914,15 +2587,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets"
               ]
             }
@@ -1955,27 +2624,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -1988,15 +2643,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets"
               ]
             }
@@ -2021,39 +2672,21 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets"
               ]
             }
@@ -2078,39 +2711,21 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/{{setId}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/{{setId}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "{{setId}}"
               ]
@@ -2136,27 +2751,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -2169,15 +2770,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/{{setId}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/{{setId}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "{{setId}}"
               ]
@@ -2203,27 +2800,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -2236,15 +2819,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets"
               ]
             }
@@ -2269,27 +2848,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -2302,15 +2867,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets"
               ]
             }
@@ -2335,27 +2896,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -2368,15 +2915,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets"
               ]
             }
@@ -2384,7 +2927,7 @@
           "response": []
         },
         {
-          "name": "Create set - no header",
+          "name": "Create set - no token",
           "event": [
             {
               "listen": "test",
@@ -2401,27 +2944,7 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
+                "value": "{{hubKey}}",
                 "disabled": true
               }
             ],
@@ -2435,15 +2958,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets"
               ]
             }
@@ -2468,27 +2987,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -2501,15 +3006,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets"
               ]
             }
@@ -2534,39 +3035,21 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/abc",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/abc",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "abc"
               ]
@@ -2592,39 +3075,21 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/99999",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/99999",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "99999"
               ]
@@ -2650,59 +3115,21 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0004",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0005",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0006",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0007"
+                "key": "Authorization",
+                "value": "Bearer {{otherHostToken}}",
+                "type": "text"
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/{{setId}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/{{setId}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "{{setId}}"
               ]
@@ -2728,47 +3155,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0004",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0005",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0006",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0007"
+                "key": "Authorization",
+                "value": "Bearer {{otherHostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -2781,15 +3174,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/{{setId}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/{{setId}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "{{setId}}"
               ]
@@ -2815,47 +3204,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0004",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0005",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0006",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0007",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -2868,15 +3223,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/1",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/1",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "1"
               ]
@@ -2902,47 +3253,13 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0004",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0005",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0006",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0007",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -2955,15 +3272,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/{{setId}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/{{setId}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "{{setId}}"
               ]
@@ -2989,59 +3302,21 @@
             "header": [
               {
                 "key": "X-Hub-Key",
-                "value": "dev-hub-key",
+                "value": "{{hubKey}}",
                 "disabled": true
               },
               {
-                "key": "X-Demo-User",
-                "value": "2099-0001"
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0002",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0003",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-1001",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0004",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0005",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0006",
-                "disabled": true
-              },
-              {
-                "key": "X-Demo-User",
-                "value": "2099-0007",
-                "disabled": true
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/{{setId}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/question-sets/{{setId}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "question-sets",
                 "{{setId}}"
               ]
@@ -3072,6 +3347,76 @@
     {
       "key": "setId",
       "value": ""
+    },
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "hubKey",
+      "value": "dev-hub-key",
+      "type": "string"
+    },
+    {
+      "key": "demoPassword",
+      "value": "Grand-Heist-Demo-2026",
+      "type": "string"
+    },
+    {
+      "key": "hostToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "playerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "secondPlayerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idlePlayerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherHostToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registeredId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registeredToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "changedToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wrongLoginError",
+      "value": "",
+      "type": "string"
     }
   ]
 }
