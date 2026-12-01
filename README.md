@@ -48,7 +48,35 @@ npm run dev
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
 
-## Endpoints (Hub Contract v1.2)
+| JWT_SECRET | replace with a random 64-character hex string | Local JWT signing secret |
+| JWT_EXPIRES_IN | 1h | Login token lifetime |
+| CORS_ORIGINS | http://localhost:5173 | Comma-separated allowed origins for Week 14 server setup |
+
+## Accounts (Week 12)
+
+Use the `/api/v1` prefix for these routes.
+
+| Method | Path | Access and behavior |
+|---|---|---|
+| POST | /auth/register | Public. Send `school_id` (YYYY-NNNN), `full_name`, `email`, and `password`. Returns 201 and a PLAYER account. |
+| POST | /auth/login | Public. Send `school_id` and `password`. Returns 200 with a Bearer token, lifetime, and account. Incorrect credentials return 401 `INVALID_CREDENTIALS`. |
+| GET | /auth/me | Any authenticated account. Returns 200 with its current profile. |
+| GET | /users | ADMIN only. Returns 200 with an account list. |
+| PATCH | /users/:id/role | ADMIN only. Send `{ "role": "HOST" }` or another valid role. An admin changing their own role gets 409 `SELF_ROLE_CHANGE`. |
+
+Passwords use 8–72 characters, at least one letter and one digit, and at most 72 UTF-8 bytes. The API generates a unique username for new accounts. PostgreSQL stores lowercase roles for compatibility with older seeders. API responses and JWTs use `PLAYER`, `HOST`, or `ADMIN`, and authorization reads the account's current role from the database.
+
+### Demo accounts
+
+For local seeded data and GitHub Actions only, use the public fixture password `Grand-Heist-Demo-2026`.
+
+| Role | School IDs |
+|---|---|
+| HOST | `2099-0001`, `2099-0007` |
+| PLAYER | `2099-0002` through `2099-0006` |
+| ADMIN | `2099-0008` |
+
+## Endpoints (Hub Contract v1.3)
 
 Base URL: `http://localhost:3001/api/v1`
 
@@ -101,9 +129,7 @@ In the order of the migrations:
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
 
-## Sessions (Week 11)
-
-## Sessions (Week 11)
+## Sessions
 
 | Method | URL | Who may call | Success | Can fail with |
 |---|---|---|---|---|
@@ -114,11 +140,9 @@ In the order of the migrations:
 Status flow: waiting -> playing -> ended. An ended game cannot change
 (409 `SESSION_ENDED`). Any other step not in the flow is refused with
 409 `INVALID_STATUS_CHANGE`. The server makes the six-digit join code.
-Headers: X-Demo-User (temporary, until Week 12).
+Protected requests use `Authorization: Bearer <token>`.
 
-## Players (Week 11)
-
-## Players (Week 11)
+## Players
 
 | Method | URL | Who may call | Success | Can fail with |
 |---|---|---|---|---|
@@ -134,7 +158,7 @@ waiting only (409 `SESSION_NOT_JOINABLE` or `SESSION_ENDED`), room left
 The full-game rule is in the code, but no Postman request covers it: the limit of 50
 would need 50 accounts, and the seed data has 7.
 
-## Question sets (Week 11)
+## Question sets
 
 Every endpoint is for hosts. A host sees and changes only their own sets.
 The owner is always the caller; a client cannot choose it.
@@ -153,12 +177,13 @@ Title: 3 to 80 characters. A set used in a game cannot be deleted (409 `QUESTION
 
 | Header | Who sends it | Purpose |
 |---|---|---|
-| X-Demo-User | players and hosts (temporary, until Week 12) | School ID of the caller |
+| Authorization | authenticated users | Bearer token from `POST /api/v1/auth/login` |
 | X-Hub-Key | the Library Hub | Allows reading `/results` |
 
 ## Testing
 
-1. `npm run db:reset`
-2. Import `postman/grand-heist.postman_collection.json` into Postman.
-3. Run the collection. Every request should pass.
-4. `npm run check`
+1. Rebuild your local development database with `npm run db:reset`. This deletes its current data.
+2. Start the API with `npm run dev`.
+3. Import `postman/grand-heist.postman_collection.json`. Set `baseUrl` to your API base, including `/api/v1`, and set `hubKey` locally if it differs from the development default.
+4. Run the whole collection. Its first folder logs in and saves the tokens.
+5. To run the official Week 12 scorecard from Windows Command Prompt against an expendable development database, run `set "CHECK_WEEK=12"` and then `npm run check`.

@@ -11,6 +11,16 @@
 //
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
 module.exports = {
+  users_school_id_key: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'An account already uses that school ID.',
+  },
+  users_email_key: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'An account already uses that email address.',
+  },
   sessions_join_code_key: {
     status: 409,
     code: 'JOIN_CODE_TAKEN',
