@@ -59,7 +59,7 @@ module.exports = {
       ];
       await insert('questions', questions.map((q) => ({
         set_id: set.set_id, question_text: q.text, question_type: q.type,
-        correct_index: q.correct, time_limit_sec: q.limit,
+        correct_index: q.correct, time_limit_sec: q.limit, position: q.no,
       })));
       for (const q of questions) {
         q.id = (await find(
