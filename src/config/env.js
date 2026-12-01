@@ -1,8 +1,12 @@
 // Loads .env once and fails fast when a required key is missing.
 require('dotenv').config({ quiet: true });
 
-const REQUIRED = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'HUB_API_KEY', 'JWT_SECRET', 'CORS_ORIGINS'];
-const missing = REQUIRED.filter((key) => !process.env[key]);
+const databaseUrl = process.env.DATABASE_URL?.trim();
+const required = ['HUB_API_KEY', 'JWT_SECRET', 'CORS_ORIGINS'];
+if (!databaseUrl) {
+  required.push('DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD');
+}
+const missing = required.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
   throw new Error(
@@ -21,6 +25,8 @@ module.exports = {
   },
   bcryptRounds: 10,
   corsOrigins: process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean),
+  databaseUrl,
+  dbSsl: process.env.DB_SSL === 'true',
   db: {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
