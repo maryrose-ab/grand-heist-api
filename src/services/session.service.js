@@ -1,4 +1,6 @@
 const crypto = require('crypto');
+const { sequelize } = require('../models');
+const gameplay = require('../repositories/gameplay.repository');
 const sessionRepository = require('../repositories/session.repository');
 const questionSetRepository = require('../repositories/question-set.repository');
 const { notFound, forbidden, conflict } = require('../errors/app-error');
@@ -10,8 +12,8 @@ const ALLOWED_CHANGES = {
   ended: [],
 };
 
-async function findOrFail(code) {
-  const session = await sessionRepository.findByCode(code);
+async function findOrFail(code, transaction) {
+  const session = await sessionRepository.findByCode(code, transaction);
   if (!session) {
     throw notFound('SESSION_NOT_FOUND', `No game has the code ${code}.`);
   }
@@ -49,29 +51,49 @@ async function get(code) {
   return findOrFail(code);
 }
 
-// Rule: only the owner (or admin) changes status, and only in allowed steps.
-async function changeStatus(code, newStatus, user) {
-  const session = await findOrFail(code);
+function changeStatus(code, { status, current_position }, user) {
+  return sequelize.transaction(async (transaction) => {
+    const session = await findOrFail(code, transaction);
+    if (!isOwner(session.questionSet.host_id, user)) {
+      throw forbidden('This game belongs to another host.');
+    }
+    if (session.status === 'ended') {
+      throw conflict('SESSION_ENDED', 'This game has already ended.');
+    }
 
-  if (!isOwner(session.questionSet.host_id, user)) {
-    throw forbidden('This game belongs to another host.');
-  }
-  if (session.status === 'ended') {
-    throw conflict('SESSION_ENDED', 'This game has already ended.');
-  }
-  if (!ALLOWED_CHANGES[session.status].includes(newStatus)) {
-    throw conflict(
-      'INVALID_STATUS_CHANGE',
-      `A game that is ${session.status} cannot become ${newStatus}.`
-    );
-  }
+    const changes = status
+      ? await statusChanges(session, status, transaction)
+      : await advanceQuestion(session, current_position, transaction);
 
-  const changes = { status: newStatus };
-  const now = new Date();
-  if (newStatus === 'playing') changes.started_at = now;
-  if (newStatus === 'ended') changes.ended_at = now;
-
-  return sessionRepository.update(session, changes);
+    return sessionRepository.update(session, changes, transaction);
+  });
 }
 
-module.exports = { findOrFail, create, get, changeStatus };
+async function statusChanges(session, status, transaction) {
+  if (!ALLOWED_CHANGES[session.status].includes(status)) {
+    throw conflict('INVALID_STATUS_CHANGE', `A game that is ${session.status} cannot become ${status}.`);
+  }
+  if (status === 'ended') return { status, ended_at: new Date() };
+
+  if (!(await gameplay.findQuestion(session.set_id, 1, transaction))) {
+    throw conflict('NO_QUESTIONS', 'Add at least one question before starting this game.');
+  }
+  const now = new Date();
+  return { status, started_at: now, current_position: 1, question_started_at: now };
+}
+
+async function advanceQuestion(session, position, transaction) {
+  if (session.status !== 'playing') {
+    throw conflict('SESSION_NOT_PLAYING', 'Start this game before advancing its questions.');
+  }
+  const nextPosition = session.current_position + 1;
+  if (position !== nextPosition) {
+    throw conflict('NOT_NEXT_QUESTION', 'Advance exactly one question at a time.');
+  }
+  if (!(await gameplay.findQuestion(session.set_id, nextPosition, transaction))) {
+    throw conflict('NO_MORE_QUESTIONS', 'This was the last question in the game.');
+  }
+  return { current_position: nextPosition, question_started_at: new Date() };
+}
+
+module.exports = { findOrFail, isOwner, create, get, changeStatus };

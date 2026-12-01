@@ -2,8 +2,8 @@ const { Op } = require('sequelize');
 const { Player, GameSession } = require('../models');
 
 // This account's seat in this game, or null.
-function findSeat(sessionId, userId) {
-  return Player.findOne({ where: { session_id: sessionId, user_id: userId } });
+function findSeat(sessionId, userId, transaction) {
+  return Player.findOne({ where: { session_id: sessionId, user_id: userId }, transaction });
 }
 
 // A seat of this account in ANOTHER game that is playing, or null.
