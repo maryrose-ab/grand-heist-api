@@ -13,6 +13,12 @@ const sequelize = new Sequelize(
 
 const User = require('./user')(sequelize, DataTypes);          // from the kit
 const QuestionSet = require('./question-set')(sequelize, DataTypes);
+const Question = require('./question')(sequelize, DataTypes);
+const QuestionChoice = require('./question-choice')(sequelize, DataTypes);
+
+QuestionSet.hasMany(Question, { foreignKey: 'set_id', as: 'questions' });
+Question.hasMany(QuestionChoice, { foreignKey: 'question_id', as: 'choices' });
+
 const GameSession = require('./game-session')(sequelize, DataTypes);
 
 QuestionSet.hasMany(GameSession, { foreignKey: 'set_id' });
@@ -32,5 +38,5 @@ Player.belongsTo(GameSession, { foreignKey: 'session_id', as: 'session' });
 
 module.exports = {
   sequelize, Sequelize, DataTypes,
-  User, QuestionSet, GameSession, Player, VaultTier,
+  User, QuestionSet, Question, QuestionChoice, GameSession, Player, VaultTier,
 };

@@ -20,6 +20,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M2 · The question bank
 
+- Dates worked: December 2, 2026 · Time spent: [enter actual hours]
+- Goal: Let hosts browse, search, and manage questions and choices in their own question sets.
+- What I built: Added paginated question-set and question lists with search and sorting, nested question and choice management, and PNG/JPEG cover uploads. Added a migration that assigns positions to existing questions and adds a nullable `cover_url` to question sets.
+- Evidence: Database and models `f9c45c1` · Question-bank API `1e22754` · Postman coverage `ac149ad` · API documentation `eb69b25` · PR: [add link after opening]
+- Problem and fix: The first verification run returned `400` for valid paginated requests. The page check was reading the query value as text. Moving the range check into the shared validator before converting the value to an integer fixed both list endpoints.
+- Design decision: Store each question’s position in the database and assign it on the server. This gives gameplay a consistent order and means the API must renumber later questions after a deletion.
+- Verification: The migration ran successfully on my local database. The Week 13 checker passed A–I, with 91 Postman requests and 191 assertions passing. Check J is pending for the M3 gameplay run.
+- AI assistance: I used ChatGPT to draft and test the M2 implementation and Postman cases. I applied the changes, ran the migration and checker locally, and committed the files on `feature/question-bank`.
+
 ## M3 · Gameplay
 
 ## M4 · Automated tests and server preparation

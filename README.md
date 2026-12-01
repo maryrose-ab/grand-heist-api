@@ -165,13 +165,25 @@ The owner is always the caller; a client cannot choose it.
 
 | Method | URL | Who may call | Success | Can fail with |
 |---|---|---|---|---|
-| GET | /api/v1/question-sets | host | 200, an array | 401, 403 |
+| GET | /api/v1/question-sets | host | 200, `{ data, meta }` | 400, 401, 403 |
 | POST | /api/v1/question-sets | host | 201 | 400, 401, 403 |
 | GET | /api/v1/question-sets/{id} | host (owner) | 200 | 400, 401, 403, 404 |
-| PATCH | /api/v1/question-sets/{id} | host (owner) | 200 | 400, 401, 403, 404 |
+| PATCH | /api/v1/question-sets/{id} | host (owner) | 200 | 400, 401, 403, 404, 409 |
 | DELETE | /api/v1/question-sets/{id} | host (owner) | 204 | 400, 401, 403, 404, 409 |
 
-Title: 3 to 80 characters. A set used in a game cannot be deleted (409 `QUESTION_SET_IN_USE`).
+| GET | /api/v1/question-sets/{id}/questions | host (owner) | 200, `{ data, meta }` | 400, 401, 403, 404 |
+| POST | /api/v1/question-sets/{id}/questions | host (owner) | 201 | 400, 401, 403, 404, 409 |
+| PATCH | /api/v1/question-sets/{id}/questions/{questionId} | host (owner) | 200 | 400, 401, 403, 404, 409 |
+| DELETE | /api/v1/question-sets/{id}/questions/{questionId} | host (owner) | 204 | 400, 401, 403, 404, 409 |
+| PUT | /api/v1/question-sets/{id}/cover | host (owner) | 200 | 400, 401, 403, 404, 409, 413 |
+
+Titles are 3 to 80 characters. A set is read-only once any session uses it. Edits, deletion, and cover replacement then return `409 QUESTION_SET_IN_USE`.
+
+Both question-bank lists support `page` (default 1), `limit` (default 10, max 50), case-insensitive substring search with `q`, and `order=asc|desc` (default `asc`). Sort fields are `set_id`, `title`, and `created_at` for sets, and `position`, `question_id`, and `question_text` for questions. Pagination metadata includes `page`, `limit`, `total`, and `pages`. An empty result is a successful page. Use `GET /api/v1/question-sets/{id}?include=questions` for the full set with questions and choices.
+
+Create a question with `question_text`, `question_type`, optional `time_limit_sec` (default 20), and `choices`. Send four choices for `MULTIPLE_CHOICE` or two for `TRUE_FALSE`. Each choice has `choice_text` and a boolean `is_correct`, with exactly one correct choice. PATCH accepts any of those question fields and replaces the entire choices array when provided. The server assigns 1-based question positions and 0-based choice indexes.
+
+Upload one PNG or JPEG of up to 1 MiB as the multipart file field `cover`. The set response has a nullable `cover_url`. Resolve that path against the server origin, for example `http://localhost:3001`, to display the cover.
 
 ## Headers
 
@@ -185,5 +197,5 @@ Title: 3 to 80 characters. A set used in a game cannot be deleted (409 `QUESTION
 1. Rebuild your local development database with `npm run db:reset`. This deletes its current data.
 2. Start the API with `npm run dev`.
 3. Import `postman/grand-heist.postman_collection.json`. Set `baseUrl` to your API base, including `/api/v1`, and set `hubKey` locally if it differs from the development default.
-4. Run the whole collection. Its first folder logs in and saves the tokens.
-5. To run the official Week 12 scorecard from Windows Command Prompt against an expendable development database, run `set "CHECK_WEEK=12"` and then `npm run check`.
+4. Run the whole collection. Its first folder logs in and saves the tokens. Newman resolves the three upload fixtures from `postman/fixtures/` relative to the repository root. In Postman Desktop, reselect them in the multipart request if the saved paths do not resolve.
+5. For Week 13 on Windows, use an expendable local development database and run `set "CHECK_WEEK=13"` followed by `npm run check`. The question bank milestone expects A–I to pass. J checks the complete game added in the gameplay milestone.
