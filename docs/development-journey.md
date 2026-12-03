@@ -73,6 +73,17 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - AI assistance: I used ChatGPT to help draft the OpenAPI spec, add documentation tests, and troubleshoot the local demo login. I applied the changes and ran the checker and Swagger verification locally.
 
 
+### Week 15 · Render deployment
+
+- What I built: Moved the default vault tiers into a migration so a fresh deployment can accept player joins without demo seeds. Deployed the API and PostgreSQL through the Render Blueprint and documented the live URL, Swagger UI, and deployment steps in the README.
+- Problem and fix: The `EASY` tier needed for player joins originally came from the demo seeder, which production does not run. I moved the required tiers into a migration and kept demo accounts and games in the seeder. The first deployment-branch check also returned `404` for Swagger because the docs changes had not reached that branch. I brought in the updated `main` after the docs PR was merged and reran the checker.
+- Design decision: Install required game reference data during migration, but keep test accounts and games out of production startup. This lets an empty database support gameplay without loading demo credentials.
+- Changes to the design set: No table or endpoint changes in the deployment PR. Only the source of the default vault-tier rows changed.
+- Verification: The fresh-database rehearsal passed all 20 assertions. The Render deployment reported the database `up`, and the live Postman run passed all 20 assertions, including confirmation that both players completed the game in Hub `/results`. The final Week 15 checker reported **51 passed, 0 failed**, with M and N both passing.
+- Evidence: Deployment PR: [paste PR URL]. Vault-tier migration: [paste commit hash]. README deployment update: [paste commit hash].
+- AI assistance: I used ChatGPT to help draft the migration, prepare the Postman collections, and diagnose the missing Swagger changes. I applied the changes and ran the local and live checks myself.
+
+
 ## M6 · The SE1 portfolio and the release
 
 ## M7 · The Test Report
