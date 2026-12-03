@@ -1,0 +1,47 @@
+@startuml
+title Grand Heist API | Use cases
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #162D44
+skinparam dpi 145
+skinparam ArrowColor #49647B
+skinparam packageBorderColor #829AB1
+skinparam packageBackgroundColor #F4F8FC
+skinparam classBackgroundColor #EAF2FA
+skinparam classBorderColor #7893AD
+skinparam usecaseBackgroundColor #EAF2FA
+skinparam activityBackgroundColor #EAF2FA
+skinparam componentBackgroundColor #EAF2FA
+left to right direction
+actor Player as P
+actor Host as H
+actor Administrator as A
+actor "Library Game Hub" as G
+rectangle "Grand Heist API" {
+  usecase "Register an account" as R
+  usecase "Log in and read profile" as L
+  usecase "Join or rejoin a game" as J
+  usecase "Read and answer the active question" as Q
+  usecase "View leaderboard" as B
+  usecase "Manage owned question sets,\nchoices and covers" as S
+  usecase "Open, start, advance and end a game" as C
+  usecase "List accounts and change roles" as U
+  usecase "Read ended games with Hub key" as F
+  usecase "Read game metadata and health" as I
+}
+P -- R
+P -- L
+P -- J
+P -- Q
+P -- B
+H -- L
+H -- S
+H -- C
+H -- B
+A -- L
+A -- U
+A -- C
+G -- F
+G -- I
+@enduml

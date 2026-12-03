@@ -1,0 +1,49 @@
+@startuml
+title Grand Heist API | Deployment architecture
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #162D44
+skinparam dpi 145
+skinparam ArrowColor #49647B
+skinparam packageBorderColor #829AB1
+skinparam packageBackgroundColor #F4F8FC
+skinparam classBackgroundColor #EAF2FA
+skinparam classBorderColor #7893AD
+skinparam usecaseBackgroundColor #EAF2FA
+skinparam activityBackgroundColor #EAF2FA
+skinparam componentBackgroundColor #EAF2FA
+top to bottom direction
+actor "Players, hosts and admins" as People
+component "Postman, Swagger UI\nor future SE2 client" as Client
+component "Library Game Hub\nTrusted server" as Hub
+node "Render Singapore | Node web service" {
+  component "Express entry point\nHelmet, CORS and JSON" as Entry
+  component "/api/v1 router" as Router
+  component "Health, game info, auth and docs" as Public
+  component "Hub guard\nX-Hub-Key" as Key
+  component "Account and game routes\nBearer guard where required" as Auth
+  component "Controllers and validators" as Controllers
+  component "Services\nOwnership, lifecycle and scoring" as Services
+  component "Repositories and Sequelize models" as ORM
+  artifact "Local cover files\n/uploads (ephemeral)" as Upload
+  component "Startup\nMigrate and create admin; then listen" as Boot
+}
+database "Render PostgreSQL\n19 application tables" as DB
+People --> Client
+Client --> Entry : HTTPS
+Hub --> Entry : HTTPS
+Entry --> Router
+Entry --> Upload : Serve files
+Router --> Public
+Router --> Key
+Router --> Auth
+Public --> Controllers : For handled API requests
+Key --> Controllers
+Auth --> Controllers
+Controllers --> Services
+Services --> ORM
+ORM --> DB : SQL
+Boot ..> Entry : starts
+Boot ..> DB : migrations
+@enduml
