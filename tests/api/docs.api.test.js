@@ -28,3 +28,23 @@ test('GET /docs/ shows Swagger UI', async () => {
   expect(res.status).toBe(200);
   expect(res.text).toMatch(/swagger/i);
 });
+
+test('documentation is public and describes the current host and authentication schemes', async () => {
+  const res = await request(app).get('/api/v1/openapi.json').set('Authorization', 'Bearer invalid-for-docs');
+  expect(res.status).toBe(200);
+  const { info, servers, components, paths } = res.body;
+  expect(info.title).toBe('Grand Heist API');
+  expect(servers).toEqual(expect.arrayContaining([expect.objectContaining({ url: '/api/v1' })]));
+  expect(components.securitySchemes.bearerAuth).toMatchObject({ type: 'http', scheme: 'bearer' });
+  expect(components.securitySchemes.hubKey).toMatchObject({ type: 'apiKey', name: 'X-Hub-Key' });
+  expect(paths['/auth/me'].get.security).toEqual([{ bearerAuth: [] }]);
+  expect(paths['/results'].get.security).toEqual([{ hubKey: [] }]);
+});
+
+test('Swagger initializer uses the Grand Heist specification', async () => {
+  const res = await request(app).get('/api/v1/docs/swagger-ui-init.js');
+  expect(res.status).toBe(200);
+  expect(res.headers['content-type']).toMatch(/javascript/);
+  expect(res.text).toContain('Grand Heist API');
+  expect(res.text).toContain('"/sessions/{code}/answers"');
+});
