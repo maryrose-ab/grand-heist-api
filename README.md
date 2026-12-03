@@ -214,6 +214,16 @@ Upload one PNG or JPEG of up to 1 MiB as the multipart file field `cover`. The s
 | Authorization | authenticated users | Bearer token from `POST /api/v1/auth/login` |
 | X-Hub-Key | the Library Hub | Allows reading `/results` |
 
+## API documentation
+
+Start the API with `npm run dev`. On the default local port, open [Swagger UI](http://localhost:3001/api/v1/docs/) or download the [OpenAPI JSON](http://localhost:3001/api/v1/openapi.json).
+
+1. Run `POST /auth/login` in Swagger with a local test account and copy the returned token.
+2. Select **Authorize**, paste the JWT into **bearerAuth**, and select **Authorize**. Swagger adds the `Bearer` prefix.
+3. Run `GET /auth/me` to verify the signed-in account. For `GET /results`, the separate **hubKey** input takes your local `HUB_API_KEY` value.
+
+The specification uses a relative API server URL, so requests go to the same host that serves the docs.
+
 ## Production startup
 
 Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in the environment. `DATABASE_URL` replaces the individual database settings. Set `DB_SSL=true` when the server requires TLS and presents a trusted certificate. Supply the port through `PORT` when the host assigns one.

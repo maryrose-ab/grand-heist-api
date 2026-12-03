@@ -63,6 +63,16 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M5 · API documentation and deployment
 
+### Week 15 · API documentation
+
+- Goal: Document the Grand Heist API so another developer can explore and test its endpoints without reading the source code.
+- What I built: Wrote an OpenAPI 3 specification for 29 operations, with request parameters, examples, and response details. Mounted Swagger UI and the OpenAPI JSON endpoint before the authentication middleware, and added automated tests for both documentation endpoints.
+- Design decision: The documentation is public, but protected API operations still require the correct credentials. In Swagger, I used a Bearer token from the local demo host login to call `GET /auth/me`.
+- Verification: The Week 15 checker reported 48 passed and 1 pending deployment check. Checks A–M passed. Jest passed all 38 tests across 11 suites with 93.18% line coverage. Postman ran 119 requests and passed all 241 assertions. In Swagger, `POST /auth/login` and `GET /auth/me` both returned `200 OK`, and the profile showed the `HOST` role.
+- Remaining work: Check N is pending because the README does not yet have a live Render API URL. I will add it after verifying the deployment.
+- AI assistance: I used ChatGPT to help draft the OpenAPI spec, add documentation tests, and troubleshoot the local demo login. I applied the changes and ran the checker and Swagger verification locally.
+
+
 ## M6 · The SE1 portfolio and the release
 
 ## M7 · The Test Report
