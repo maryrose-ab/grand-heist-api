@@ -1,0 +1,191 @@
+@startuml
+title Grand Heist API | PostgreSQL entity relationships
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #162D44
+skinparam dpi 145
+skinparam ArrowColor #49647B
+skinparam packageBorderColor #829AB1
+skinparam packageBackgroundColor #F4F8FC
+skinparam classBackgroundColor #EAF2FA
+skinparam classBorderColor #7893AD
+skinparam usecaseBackgroundColor #EAF2FA
+skinparam activityBackgroundColor #EAF2FA
+skinparam componentBackgroundColor #EAF2FA
+left to right direction
+hide circle
+skinparam linetype polyline
+package "Accounts and gameplay" {
+entity "users" as users {
+  * user_id : integer <<PK>>
+  * school_id : character varying(20)
+  * username : character varying(30)
+  * email : character varying(120)
+  password_hash : character varying(255)
+  * role : character varying(10)
+  * full_name : character varying(80)
+}
+entity "vault_tiers" as vault_tiers {
+  * tier_id : integer <<PK>>
+  * tier_name : character varying(10)
+  * coin_multiplier : numeric
+  * stealth_penalty : smallint
+  * loot_rate : numeric
+  * unlock_threshold : smallint
+}
+entity "sessions" as sessions {
+  * session_id : integer <<PK>>
+  * join_code : character(6)
+  * set_id : integer <<FK>>
+  * status : character varying(10)
+  started_at : timestamp with time zone
+  ended_at : timestamp with time zone
+  current_position : integer
+  question_started_at : timestamp with time zone
+}
+entity "players" as players {
+  * player_id : integer <<PK>>
+  * session_id : integer <<FK>>
+  * user_id : integer <<FK>>
+  * nickname : character varying(20)
+  * coins : integer
+  * stealth : smallint
+  * status : character varying(10)
+  * tier_id : integer <<FK>>
+  * answered_in_tier : smallint
+  * final_score : integer
+  current_question_id : integer <<FK>>
+  question_served_at : timestamp with time zone
+}
+entity "answers" as answers {
+  * answer_id : integer <<PK>>
+  * player_id : integer <<FK>>
+  * question_id : integer <<FK>>
+  * choice_index : smallint <<FK>>
+  * is_correct : boolean
+  * submitted_at : timestamp with time zone
+}
+}
+package "Question bank" {
+entity "question_sets" as question_sets {
+  * set_id : integer <<PK>>
+  * host_id : integer <<FK>>
+  * title : character varying(80)
+  * created_at : timestamp with time zone
+  cover_url : character varying(255)
+}
+entity "questions" as questions {
+  * question_id : integer <<PK>>
+  * set_id : integer <<FK>>
+  * question_text : character varying(500)
+  * question_type : character varying(20)
+  * correct_index : smallint
+  * time_limit_sec : smallint
+  * position : integer
+}
+entity "question_choices" as question_choices {
+  * question_id : integer <<PK, FK>>
+  * choice_index : smallint <<PK>>
+  * choice_text : character varying(120)
+}
+}
+package "Equipment definitions" {
+entity "equipment" as equipment {
+  * equipment_id : integer <<PK>>
+  * name : character varying(40)
+  * equipment_type : character varying(12)
+  * price : integer
+  * sell_value : integer
+}
+entity "beneficial_items" as beneficial_items {
+  * equipment_id : integer <<PK, FK>>
+  * benefit_kind : character varying(12)
+  * amount : integer
+}
+entity "buff_items" as buff_items {
+  * equipment_id : integer <<PK, FK>>
+  * effect_type : character varying(20)
+  * modifier : numeric
+  * duration_questions : smallint
+}
+entity "defense_items" as defense_items {
+  * equipment_id : integer <<PK, FK>>
+  * max_charges : smallint
+  * blocks_kind : character varying(12)
+}
+entity "sabotage_items" as sabotage_items {
+  * equipment_id : integer <<PK, FK>>
+  * sabotage_kind : character varying(12)
+  * percent : smallint
+}
+entity "special_items" as special_items {
+  * equipment_id : integer <<PK, FK>>
+  * special_kind : character varying(12)
+}
+}
+package "Inventory and rewards" {
+entity "inventory_items" as inventory_items {
+  * item_id : integer <<PK>>
+  * player_id : integer <<FK>>
+  * equipment_id : integer <<FK>>
+  * slot_no : smallint
+  * acquired_at : timestamp with time zone
+  armed_at : timestamp with time zone
+  * charges_left : smallint
+}
+entity "status_effects" as status_effects {
+  * effect_id : integer <<PK>>
+  * player_id : integer <<FK>>
+  * effect_type : character varying(20)
+  * magnitude : numeric
+  * questions_left : smallint
+}
+entity "shop_listings" as shop_listings {
+  * listing_id : integer <<PK>>
+  * session_id : integer <<FK>>
+  * equipment_id : integer <<FK>>
+  * stock : smallint
+}
+entity "reward_offers" as reward_offers {
+  * offer_id : integer <<PK>>
+  * answer_id : integer <<FK>>
+  * created_at : timestamp with time zone
+  * is_chosen : boolean
+}
+entity "reward_offer_options" as reward_offer_options {
+  * offer_id : integer <<PK, FK>>
+  * option_index : smallint <<PK>>
+  * equipment_id : integer <<FK>>
+}
+}
+answers --> players
+answers --> question_choices
+answers --> questions
+beneficial_items --> equipment
+buff_items --> equipment
+defense_items --> equipment
+inventory_items --> equipment
+inventory_items --> players
+players --> questions
+players --> sessions
+players --> users
+players --> vault_tiers
+question_choices --> questions
+question_sets --> users
+questions --> question_sets
+reward_offer_options --> equipment
+reward_offer_options --> reward_offers
+reward_offers --> answers
+sabotage_items --> equipment
+sessions --> question_sets
+shop_listings --> equipment
+shop_listings --> sessions
+special_items --> equipment
+status_effects --> players
+legend bottom
+  PK = primary key. FK = foreign key. * = NOT NULL.
+  Arrows point from the child table to the referenced parent.
+  See data-dictionary.md for composite constraints and defaults.
+endlegend
+@enduml

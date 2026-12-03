@@ -1,0 +1,86 @@
+@startuml
+title Grand Heist API | Sequelize model classes
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #162D44
+skinparam dpi 145
+skinparam ArrowColor #49647B
+skinparam packageBorderColor #829AB1
+skinparam packageBackgroundColor #F4F8FC
+skinparam classBackgroundColor #EAF2FA
+skinparam classBorderColor #7893AD
+skinparam usecaseBackgroundColor #EAF2FA
+skinparam activityBackgroundColor #EAF2FA
+skinparam componentBackgroundColor #EAF2FA
+hide empty methods
+class User {
+  user_id : integer <<PK>>
+  school_id : string
+  username : string
+  full_name : string
+  email : string
+  role : string
+  password_hash : string
+}
+class QuestionSet {
+  set_id : integer <<PK>>
+  host_id : integer <<FK>>
+  title : string
+  cover_url : string
+}
+class Question {
+  question_id : integer <<PK>>
+  set_id : integer <<FK>>
+  position : integer
+  question_type : string
+  correct_index : smallint
+  time_limit_sec : smallint
+}
+class QuestionChoice {
+  question_id : integer <<PK, FK>>
+  choice_index : smallint <<PK>>
+  choice_text : string
+}
+class GameSession {
+  session_id : integer <<PK>>
+  set_id : integer <<FK>>
+  join_code : string
+  status : string
+  current_position : integer
+  question_started_at : timestamp
+}
+class Player {
+  player_id : integer <<PK>>
+  session_id : integer <<FK>>
+  user_id : integer <<FK>>
+  tier_id : integer <<FK>>
+  nickname : string
+  final_score : integer
+}
+class Answer {
+  answer_id : integer <<PK>>
+  player_id : integer <<FK>>
+  question_id : integer <<FK>>
+  choice_index : smallint
+  is_correct : boolean
+}
+class VaultTier {
+  tier_id : integer <<PK>>
+  tier_name : string
+}
+QuestionSet "1" -- "0..*" Question : questions
+Question "1" -- "0..*" QuestionChoice : choices
+QuestionSet "1" -- "0..*" GameSession : questionSet
+GameSession "1" -- "0..*" Player : session
+User .. QuestionSet : host_id
+User .. Player : user_id
+VaultTier .. Player : tier_id
+Player .. Answer : player_id
+Question .. Answer : question_id
+legend bottom
+  Solid links: Sequelize associations registered in src/models/index.js
+  Dashed links: selected database references, not registered associations
+  Selected model fields are shown. See the ERD for the full schema.
+endlegend
+@enduml
