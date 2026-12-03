@@ -228,4 +228,20 @@ Verify startup with `GET /api/v1/health`, then sign in through `POST /api/v1/aut
 2. Start the API with `npm run dev`.
 3. Import `postman/grand-heist.postman_collection.json`. Set `baseUrl` to your API base, including `/api/v1`, and set `hubKey` locally if it differs from the development default.
 4. Run the whole collection. Its first folder logs in and saves the tokens. Newman resolves the three upload fixtures from `postman/fixtures/` relative to the repository root. In Postman Desktop, reselect them in the multipart request if the saved paths do not resolve.
-5. For Week 13 on Windows, use an expendable local development database and run `set "CHECK_WEEK=13"` followed by `npm run check`. Checks A–J should pass. The Play a whole game folder runs a two-player session through completion and verifies it in the Hub results.
+5. For Week 14 on Windows, use an expendable local development database and run `set "CHECK_WEEK=14"` followed by `npm run check`. Checks A–L should pass. The Play a whole game folder runs a two-player session through completion and verifies it in the Hub results.
+
+
+### Automated tests
+
+Run these from the repository root with the development PostgreSQL settings in `.env`:
+
+```sh
+npm test
+npm run test:coverage
+```
+
+Jest creates and rebuilds the separate `<DB_NAME>_test` database before each run. The test environment requires the five individual database connection fields and refuses `DATABASE_URL`. Clear that variable from the terminal and leave the example URL commented when testing. For example, `DB_NAME=grand_heist` uses `grand_heist_test` during tests. Use a PostgreSQL account with permission to create this test database.
+
+The unit suites use mocked repositories for registration, login, question validation, scoring, and seat checks. The Supertest suites exercise real HTTP routes against the seeded test database, including accounts, admin roles, question sets, covers, sessions, gameplay, Hub endpoints, and CORS. Test results are also available as HTML in `coverage/index.html` and as summary data in `coverage/coverage-summary.json`.
+
+The official checker still rebuilds its configured development database before running the Play a whole game collection and the isolated Jest suite. Run it only with a disposable development database.
