@@ -86,4 +86,20 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M6 · The SE1 portfolio and the release
 
+## M6 · The SE1 portfolio and the release
+
+- Dates worked: December 4, 2026 · Time spent: [enter actual hours]
+- Goal: Complete the SE1 portfolio based on the implemented Grand Heist API, then prepare the verified v1.0.0 release.
+- What I built: Added documentation generator commands and generated the API reference and data dictionary. Described 97 columns across 19 database tables. Completed the technical specification, user guide, and SE2 handoff. Added six PlantUML diagrams with editable sources, updated the changelog, and linked the portfolio from the README.
+- Evidence: PlantUML diagrams `52df45b` · [add portfolio document commit hashes] · [add PR URL after opening]
+- Problem I hit: The original documentation templates contained placeholders, and Git could not find the diagrams before they were copied into the correct project directory.
+- How I solved it: Generated the reference files from the actual database and OpenAPI specification, replaced the placeholders with descriptions specific to Grand Heist, and placed all six rendered diagrams and their PlantUML sources under `docs/diagrams/`.
+- Decision I made and why: I used PlantUML to keep editable diagram sources alongside the PNG exports. This makes the diagrams easier to maintain during SE2. I also retained the generated data dictionary and API reference so the documentation remains aligned with the database and API specification.
+- Changes to my design set: Updated the use case, class, sequence, activity, ERD, and architecture diagrams to represent the implemented API. Documented the equipment-related tables without claiming that their gameplay endpoints are already implemented.
+- Verification: The Week 16 checker reported 55 passed and 0 failed. All checks A–O passed. Jest had 38 passing tests across 11 suites, with 93.18% line coverage. The Postman collection passed 241 assertions across 119 requests. Check O confirmed all five portfolio documents, 19 database tables, and six diagrams.
+- What I would explain to a classmate: A software portfolio should describe the system as it is actually implemented, not only its original design. Generated references and version-controlled diagram sources help keep the documentation accurate as the project changes.
+- AI assistance: I used ChatGPT to help describe database columns, draft portfolio documents, prepare PlantUML diagrams, and review the requirements. I applied the files, reviewed the changes, and ran the checker locally.
+- Release: The v1.0.0 tag and GitHub release will be created after the portfolio PR is merged and the final commit on main is verified.
+
+
 ## M7 · The Test Report

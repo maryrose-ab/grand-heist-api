@@ -273,3 +273,23 @@ Render dashboard. Render supplies `DATABASE_URL` and generates `JWT_SECRET`.
 On startup, `npm run start:render` runs the migrations and creates the initial
 admin. The migrations install the default vault tiers without loading demo
 accounts or demo games. Verify the deployment with `GET /api/v1/health`.
+
+## SE1 Portfolio
+
+- [Technical Specification](docs/technical-spec.md)
+- [Data Dictionary](docs/data-dictionary.md)
+- [API Reference](docs/api-reference.md)
+- [User Guide](docs/user-guide.md)
+- [SE2 Handoff](docs/se2-handoff.md)
+- [Development Journey](docs/development-journey.md)
+- [Changelog](CHANGELOG.md)
+
+### System Diagrams
+
+- [Use Case Diagram](docs/diagrams/use-case.png)
+- [Class Diagram](docs/diagrams/class.png)
+- [Sequence Diagram](docs/diagrams/sequence.png)
+- [Activity Diagram](docs/diagrams/activity.png)
+- [Entity Relationship Diagram](docs/diagrams/erd.png)
+- [Architecture Diagram](docs/diagrams/architecture.png)
+- [PlantUML Sources](docs/diagrams/source)
