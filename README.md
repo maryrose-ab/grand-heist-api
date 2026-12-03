@@ -8,6 +8,12 @@ CS 313 Software Engineering 1, A.Y. 2026-2027.
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
+Live API: https://grand-heist-maryrose-ab.onrender.com/api/v1
+
+[![Deployment: Render](https://img.shields.io/badge/deployment-Render-46E3B7)](https://grand-heist-maryrose-ab.onrender.com/api/v1/health)
+
+[Live Swagger UI](https://grand-heist-maryrose-ab.onrender.com/api/v1/docs/)
+
 ## Tech stack
 
 | Layer | Tool |
@@ -245,3 +251,13 @@ Jest creates and rebuilds the separate `<DB_NAME>_test` database before each run
 The unit suites use mocked repositories for registration, login, question validation, scoring, and seat checks. The Supertest suites exercise real HTTP routes against the seeded test database, including accounts, admin roles, question sets, covers, sessions, gameplay, Hub endpoints, and CORS. Test results are also available as HTML in `coverage/index.html` and as summary data in `coverage/coverage-summary.json`.
 
 The official checker still rebuilds its configured development database before running the Play a whole game collection and the isolated Jest suite. Run it only with a disposable development database.
+
+## Deploying to Render
+
+The root `render.yaml` defines the web service and PostgreSQL database. Set
+`HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in the
+Render dashboard. Render supplies `DATABASE_URL` and generates `JWT_SECRET`.
+
+On startup, `npm run start:render` runs the migrations and creates the initial
+admin. The migrations install the default vault tiers without loading demo
+accounts or demo games. Verify the deployment with `GET /api/v1/health`.
