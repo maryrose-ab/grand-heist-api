@@ -1,6 +1,7 @@
 // HTTP tests with supertest: a real request goes through the whole app
 // (middleware, validator, controller, service, repository) to the TEST database.
-const { app, request } = require('../setup/helpers');
+const request = require('supertest');
+const { app } = require('../setup/helpers');
 const { sequelize } = require('../../src/models');
 
 afterAll(() => sequelize.close());
@@ -34,4 +35,20 @@ describe('CORS', () => {
     const res = await request(app).options('/api/v1/health').set('Origin', 'http://evil.test').set('Access-Control-Request-Method', 'GET');
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
+});
+
+test('GET /game-info identifies Grand Heist', async () => {
+  const res = await request(app).get('/api/v1/game-info');
+  expect(res.status).toBe(200);
+  expect(res.body).toMatchObject({ slug: 'grand-heist', developer: 'maryrose-ab' });
+});
+
+test('results rejects invalid since and filters a future date', async () => {
+  const key = process.env.HUB_API_KEY;
+  const invalid = await request(app).get('/api/v1/results?since=not-a-date').set('X-Hub-Key', key);
+  expect(invalid.status).toBe(400);
+  expect(invalid.body.error.code).toBe('INVALID_SINCE');
+  const future = await request(app).get('/api/v1/results?since=2999-01-01T00:00:00Z').set('X-Hub-Key', key);
+  expect(future.status).toBe(200);
+  expect(future.body.results).toEqual([]);
 });

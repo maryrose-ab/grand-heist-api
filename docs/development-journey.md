@@ -52,6 +52,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Week 14 verification: 41 checks passed. A–J and both CORS checks under L passed. Newman ran 119 requests and 241 assertions with zero failures. K is pending for the automated-tests branch.
 - AI assistance: I used ChatGPT to prepare the server changes and troubleshoot the local rehearsal. I applied the changes and verified startup, admin login, and the checker locally.
 
+### Automated testing
+
+- Configured Jest to rebuild `grand_heist_test` before each run. The test setup rejects `DATABASE_URL` so a deployment connection cannot become the reset target.
+- Added mocked unit tests for registration and login, question validation, scoring boundaries, and rejecting answers from unseated players. Added Supertest coverage for accounts, admin roles, question sets, cover uploads, sessions, gameplay, and Hub endpoints.
+- Local verification: 33 tests passed across 10 suites. Coverage was 90.82% statements, 71.80% branches, 96.37% functions, and 91.70% lines.
+- Official Week 14 checker: 45 passed, 0 failed. Newman passed 119 requests and 241 assertions. Check J found game `579445` with two completed players.
+- Evidence: Test configuration `[hash]` · Unit tests `[hash]` · HTTP tests `[hash]` · PR `[add link after opening]`
+- AI assistance: I used ChatGPT to prepare and verify the test files. I applied the update and ran Jest, coverage, and the official checker on my computer.
+
 ## M5 · API documentation and deployment
 
 ## M6 · The SE1 portfolio and the release

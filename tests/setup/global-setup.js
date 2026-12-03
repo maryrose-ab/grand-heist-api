@@ -1,17 +1,32 @@
-// Runs ONCE before all tests. Jest sets NODE_ENV=test, so src/config/env.js picks
-// the test database (<DB_NAME>_test): your own data is never touched.
-// The test database is rebuilt from the migrations and the seed data every run,
-// so every test run starts from the same, known rows.
-const { execSync } = require('child_process');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
 
 module.exports = async () => {
-  const run = (command) => execSync(command, { stdio: 'pipe', env: { ...process.env, NODE_ENV: 'test' } });
-  try {
-    run('npx sequelize-cli db:create');
-  } catch {
-    // The test database exists already. That is fine.
+  process.env.NODE_ENV = 'test';
+  const env = require('../../src/config/env');
+  const db = require('../../src/config/database').test;
+  if (env.databaseUrl || db.database !== process.env.DB_NAME + '_test') {
+    throw new Error('Refusing to reset a database other than DB_NAME_test.');
   }
-  run('node scripts/db-wipe.js');
-  run('npx sequelize-cli db:migrate');
-  run('npx sequelize-cli db:seed:all');
+
+  const cli = require.resolve('sequelize-cli/lib/sequelize');
+  const run = (file, ...args) => {
+    try {
+      return execFileSync(process.execPath, [file, ...args], {
+        cwd: path.resolve(__dirname, '../..'),
+        env: process.env,
+        encoding: 'utf8',
+        stdio: 'pipe',
+      });
+    } catch (error) {
+      const output = String(error.stderr || '') + String(error.stdout || '');
+      if (args[0] === 'db:create' && /already exists/i.test(output)) return;
+      throw new Error('Test database setup failed: ' + (output.trim() || error.message));
+    }
+  };
+
+  run(cli, 'db:create');
+  run(path.resolve(__dirname, '../../scripts/db-wipe.js'));
+  run(cli, 'db:migrate');
+  run(cli, 'db:seed:all');
 };
