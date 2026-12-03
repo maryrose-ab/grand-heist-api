@@ -29,11 +29,7 @@ module.exports = {
       // ===== COMMIT 1: vault tiers, question set, questions, choices =====
 
       // 1. vault_tiers (values from the design doc, Section 2.4)
-      await insert('vault_tiers', [
-        { tier_name: 'EASY',   coin_multiplier: 1.0, stealth_penalty: 10, loot_rate: 1.0, unlock_threshold: 0 },
-        { tier_name: 'NORMAL', coin_multiplier: 1.5, stealth_penalty: 20, loot_rate: 1.5, unlock_threshold: 3 },
-        { tier_name: 'HARD',   coin_multiplier: 2.0, stealth_penalty: 35, loot_rate: 2.0, unlock_threshold: 3 },
-      ]);
+
       const tier = {};
       for (const name of ['EASY', 'NORMAL', 'HARD']) {
         tier[name] = (await find('SELECT tier_id FROM vault_tiers WHERE tier_name = :name', { name })).tier_id;
@@ -222,7 +218,7 @@ module.exports = {
   },
 
   async down(queryInterface) {
-    const t = await queryInterface.sequelize.transaction();
+    await del('vault_tiers', { tier_name: ['EASY', 'NORMAL', 'HARD'] });
     try {
       const del = (table, where) => queryInterface.bulkDelete(table, where, { transaction: t });
       // the session cascades to players, answers, offers, options, inventory, effects, listings
