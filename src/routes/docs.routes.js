@@ -5,6 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const { Router } = require('express');
 const YAML = require('yaml');
+const helmet = require('helmet');
+const env = require('../config/env');
 const swaggerUi = require('swagger-ui-express');
 const pkg = require('../../package.json');
 
@@ -14,6 +16,11 @@ spec.info.version = pkg.version;       // one version number, kept in package.js
 
 const router = Router();
 router.get('/openapi.json', (req, res) => res.json(spec));
-router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'AklatArena API docs' }));
+// Browsers that honor upgrade-insecure-requests must still be able to use local HTTP.
+if (env.nodeEnv !== 'production') {
+  router.use('/docs', helmet.contentSecurityPolicy({ directives: { upgradeInsecureRequests: null } }));
+}
+
+router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'Grand Heist API Docs' }));
 
 module.exports = router;
