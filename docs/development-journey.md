@@ -79,7 +79,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Problem and fix: The `EASY` tier needed for player joins originally came from the demo seeder, which production does not run. I moved the required tiers into a migration and kept demo accounts and games in the seeder. The first deployment-branch check also returned `404` for Swagger because the docs changes had not reached that branch. I brought in the updated `main` after the docs PR was merged and reran the checker.
 - Design decision: Install required game reference data during migration, but keep test accounts and games out of production startup. This lets an empty database support gameplay without loading demo credentials.
 - Changes to the design set: No table or endpoint changes in the deployment PR. Only the source of the default vault-tier rows changed.
-- Verification: The fresh-database rehearsal passed all 20 assertions. The Render deployment reported the database `up`, and the live Postman run passed all 20 assertions, including confirmation that both players completed the game in Hub `/results`. The final Week 15 checker reported **51 passed, 0 failed**, with M and N both passing.
+- Verification: The fresh-database rehearsal passed all 20 assertions. The Render deployment reported the database `up`, and the live Postman run passed all 20 assertions, including confirmation that both players completed the game in Hub `/results`. The final Week 15 checker reported 51 passed, 0 failed, with M and N both passing.
 - Evidence: Deployment PR: [paste PR URL]. Vault-tier migration: [paste commit hash]. README deployment update: [paste commit hash].
 - AI assistance: I used ChatGPT to help draft the migration, prepare the Postman collections, and diagnose the missing Swagger changes. I applied the changes and ran the local and live checks myself.
 
@@ -103,3 +103,23 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 
 ## M7 · The Test Report
+
+- Dates worked: December 3–4, 2026 · Time spent: [Enter actual hours worked]
+- Goal: Verify that Grand Heist API v1.0.0 works correctly and is ready to serve as the backend for SE2.
+- What I built: Completed the final API test report in `docs/test-report.pdf`, following the official CS313 Test Report Template. Documented manual testing, automated regression, unit and integration tests, code coverage, Swagger verification, security checks, and live deployment results.
+- Evidence: Release `v1.0.0` · Tested commit `da465fc` · Test report commit `529ed01` · Pull request link to be added after opening the PR.
+- Testing results:
+  - Manual Postman testing: 29 documented scenarios passed.
+  - Postman Collection Runner: 119 requests and 241 assertions passed.
+  - Newman: 241 assertions passed with zero failures.
+  - Jest and Supertest: 38 tests passed across 11 test suites.
+  - Code coverage: 92.36% statements, 71.66% branches, 96.89% functions, and 93.18% lines.
+  - Local checker: 55 checks passed, covering A–O.
+  - GitHub Actions: 27 checks passed, covering A–G.
+  - Render live-game verification: 20 assertions passed.
+- Problem I hit: My initial Newman run failed because the Hub key was incorrect. I also identified coverage gaps in the database configuration and session service files.
+- How I solved it: Used the correct environment-specific Hub key and reran Newman successfully. Reviewed the HTML coverage reports to identify the exact uncovered lines and documented the remaining testing gaps.
+- Decision I made and why: I kept the tested release unchanged and reported the actual results and limitations instead of modifying the checker or overstating coverage.
+- Changes to my design set: No changes to the ERD, data dictionary, or endpoint design were required during this milestone. Added the final test report as verification evidence.
+- What I would explain to a classmate: A successful test does not always return HTTP 200. An expected 400, 401, 403, or 409 response also demonstrates that validation and authorization rules are working correctly.
+- AI assistance: ChatGPT helped organize the test report, interpret coverage results, and prepare documentation. The recorded test results and screenshots were obtained from my own API testing and deployment.
